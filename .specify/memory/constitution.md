@@ -1,50 +1,67 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: placeholder → 1.0.0
+Modified principles: I. Secure by Design; II. Maintain a Minimal, Testable MVP; III. Code Quality and Readability; IV. Explicit Validation and Error Handling; V. Incremental Architecture with Clear Boundaries
+Added sections: Quality & Security Constraints; Development Workflow
+Removed sections: none
+Template review: .specify/templates/plan-template.md ✅ no changes needed, .specify/templates/spec-template.md ✅ no changes needed, .specify/templates/tasks-template.md ✅ no changes needed
+Follow-up TODOs: none
+-->
+
+# RSSFeedReader Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Secure by Design
+All external data is untrusted. The backend and frontend must treat RSS feed data, user input, and configuration values as potentially hostile.
+- The API must enforce origin and CORS rules for the frontend origin.
+- The frontend must render feed content as plain text or safe links, not raw HTML.
+- Any future persistence or networked sharing feature must include an explicit security review before merge.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Maintain a Minimal, Testable MVP
+Build only what is needed for the subscription management proof of concept.
+- MVP implementation must store subscription state in memory and avoid persistence complexity.
+- The initial feature set must be limited to adding a feed URL and displaying the subscription list.
+- Additional capabilities such as feed fetching, deletion, or persistence must be deferred to Extended-MVP or later phases.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Code Quality and Readability
+Code must be easy to understand, maintain, and extend.
+- Public APIs, services, and UI components must use descriptive names and clear responsibilities.
+- Non-trivial logic must be extracted into small methods or service classes with focused tests.
+- Comments may explain intent, but the preferred pattern is self-documenting code.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Explicit Validation and Error Handling
+The app must behave predictably when input or external operations deviate from expectations.
+- For MVP, subscription entry must reject empty or whitespace-only input.
+- The app must not crash from malformed input or missing values.
+- In Extended-MVP, feed refresh failures and parse errors must show a user-facing message such as "Failed to load feed" while preserving app responsiveness.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Incremental Architecture with Clear Boundaries
+Separate UI responsibilities from backend behavior and preserve room for future evolution.
+- Frontend must focus on user interaction and display logic only.
+- Backend must manage subscription state and isolated feed operations.
+- The app must preserve a single root Blazor page for subscription management and avoid ambiguous routes before adding new pages.
+- Future enhancements such as persistence, feed polling, or website-to-feed discovery must be implemented behind explicit service abstractions.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Quality & Security Constraints
+- Use ASP.NET Core Web API for backend operations and Blazor WebAssembly for frontend UI.
+- Backend configuration and API base URL must come from configuration, not hard-coded values.
+- CORS policies must explicitly allow the frontend origin and deny broad wildcard origins.
+- Treat all RSS feed source content as untrusted by default.
+- Keep the project structure simple and avoid adding cross-cutting frameworks before MVP completion.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Development Workflow
+- Work in feature branches and include a clear scope description in each PR.
+- Before implementation, verify that template cleanup and routing validation are complete for the Blazor frontend.
+- Every code change must be validated with build and test execution before merge.
+- Use incremental delivery: finish MVP subscription management first, then extend with feed refresh, and only after that add persistence or advanced features.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+This constitution defines the non-negotiable engineering constraints for RSSFeedReader.
+- All work must align with these principles.
+- Any exception requires documentation in the PR and explicit team agreement.
+- Amendments require an updated constitution file, a summary of the change, and review by the project maintainer.
+- Versioning follows semantic versioning: major for principle redefinitions, minor for added guidance, patch for wording or clarification changes.
+- PR reviewers should verify that their changes do not violate these principles.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-05-23 | **Last Amended**: 2026-05-23
