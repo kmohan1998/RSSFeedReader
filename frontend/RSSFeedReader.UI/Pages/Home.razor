@@ -1,0 +1,115 @@
+﻿@page "/"
+@inject HttpClient Http
+
+<PageTitle>Subscriptions</PageTitle>
+
+<h1>Feed Subscriptions</h1>
+
+<div class="mb-3">
+    <label for="subscriptionUrl" class="form-label">Feed URL</label>
+    <input id="subscriptionUrl" class="form-control" @bind="newUrl" @bind:event="oninput" placeholder="Enter a feed URL" />
+    <button class="btn btn-primary mt-2" @onclick="AddSubscriptionAsync" disabled="@isSaving">Add subscription</button>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="mt-2 @(isError ? "text-danger" : "text-success")">@message</div>
+    }
+</div>
+
+@if (isLoading)
+{
+    <p>Loading subscriptions...</p>
+}
+else if (subscriptions.Count == 0)
+{
+    <p class="text-muted">No subscriptions yet. Add a feed URL to see your list.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var subscription in subscriptions)
+        {
+            <li class="list-group-item">@subscription.Url</li>
+        }
+    </ul>
+}
+
+@code {
+    private List<SubscriptionItem> subscriptions = new();
+    private string newUrl = string.Empty;
+    private bool isLoading;
+    private bool isSaving;
+    private bool isError;
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSubscriptionsAsync();
+    }
+
+    private async Task LoadSubscriptionsAsync()
+    {
+        isLoading = true;
+        message = null;
+
+        try
+        {
+            subscriptions = await Http.GetFromJsonAsync<List<SubscriptionItem>>("subscriptions") ?? new();
+        }
+        catch
+        {
+            subscriptions = new();
+            message = "Unable to load subscriptions from the backend.";
+            isError = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task AddSubscriptionAsync()
+    {
+        message = null;
+        isError = false;
+
+        if (string.IsNullOrWhiteSpace(newUrl))
+        {
+            message = "Please enter a feed URL.";
+            isError = true;
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("subscriptions", new { url = newUrl.Trim() });
+
+            if (response.IsSuccessStatusCode)
+            {
+                newUrl = string.Empty;
+                await LoadSubscriptionsAsync();
+                message = "Subscription added successfully.";
+            }
+            else
+            {
+                var errorResult = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+                message = errorResult?.Error ?? "Failed to add the subscription.";
+                isError = true;
+            }
+        }
+        catch
+        {
+            message = "Unable to reach the subscription service.";
+            isError = true;
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private sealed record SubscriptionItem(string Url);
+    private sealed record ErrorResponse(string Error);
+}
